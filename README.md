@@ -1,62 +1,39 @@
-# benchmark-return-align
+# Benchmark Return Align
 
-Audit comparable portfolio and benchmark return periods without dropping unmatched dates silently.
+Use this before comparing strategy performance with a benchmark. It checks that both series describe the same time intervals and keeps unmatched dates visible rather than merging on the nearest date.
 
-This zero-dependency Python tool is designed for analysts, data engineers, and developers working with explicit, local finance data. It makes no network calls, does not place orders, and is not investment, legal or tax advice.
-
-## Quick start
-
-Python 3.10+; no package installation required.
+## Example
 
 ```sh
-git clone https://github.com/1samyak/benchmark-return-align.git
-cd benchmark-return-align
 python benchmark_align.py example.json
+```
+
+The [sample data](example.json) contains two portfolio periods and three benchmark periods. Two periods match exactly; their compounded returns are 0.98% and 1.00%. The extra March–April benchmark period appears in unmatched_benchmark, and fully_aligned is false.
+
+See the full [expected result](example-output.json).
+
+## Input rules
+
+Supply portfolio and benchmark arrays. Each row has start, end and return (a decimal fraction, such as "0.02" for 2%). Dates are ISO calendar dates; each period must have start < end. Duplicate and overlapping periods, and returns below -100%, are invalid.
+
+Matched contiguous segments compound separately. Active return difference is portfolio return minus benchmark return; relative wealth return divides their gross return factors, or returns null if the benchmark gross factor is zero. No period is filled, no annualization is performed.
+
+Use returns that already have the same currency, valuation boundaries and fee/dividend convention. Portfolio returns should account for external cashflows before being passed here.
+
+## Integration
+
+```python
+import json
+from benchmark_align import analyze
+with open("example.json") as f:
+    result = analyze(json.load(f))
+assert not result["fully_aligned"]
+```
+
+Python 3.10+, no dependencies. JSON from a file or stdin (-); Decimal outputs are strings. Exit 0 means a valid audit, not necessarily fully aligned; malformed input exits 2. This is a data-validation utility, not advice.
+
+```sh
 python -m unittest -v
 ```
 
-Use `-` to read JSON from stdin. Successful output is JSON; malformed or unsupported input returns exit status 2 and a diagnostic to stderr. Decimal results are represented as strings to avoid float rounding.
-
-## Input and output
-
-```json
-{
-  "portfolio": [
-    {
-      "start": "2026-01-01",
-      "end": "2026-02-01",
-      "return": "0.02"
-    },
-    {
-      "start": "2026-02-01",
-      "end": "2026-03-01",
-      "return": "-0.01"
-    }
-  ],
-  "benchmark": [
-    {
-      "start": "2026-01-01",
-      "end": "2026-02-01",
-      "return": "0.01"
-    },
-    {
-      "start": "2026-02-01",
-      "end": "2026-03-01",
-      "return": "0.00"
-    },
-    {
-      "start": "2026-03-01",
-      "end": "2026-04-01",
-      "return": "0.03"
-    }
-  ]
-}
-```
-
-The included [example output](example-output.json) is generated from this synthetic fixture.
-
-Provide decimal fractional period returns (e.g. 0.02 for 2%), each with exact start/end calendar dates. Returns must already be comparable: same currency, same valuation boundaries, consistent dividends and fees, and portfolio returns adjusted for external cash flows. The tool refuses overlapping and duplicate periods. It never estimates a missing period. Matched contiguous segments compound returns independently; unmatched periods are explicitly reported, so gaps cannot silently inflate comparisons. Active return difference is portfolio minus benchmark return, while relative wealth return divides gross return factors. No annualization.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+[MIT License](LICENSE).
