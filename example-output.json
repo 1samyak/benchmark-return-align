@@ -1,0 +1,22 @@
+{
+  "fully_aligned": false,
+  "matched_periods": 2,
+  "segments": [
+    {
+      "active_return_difference": "-0.0002",
+      "benchmark_return": "0.0100",
+      "end": "2026-03-01",
+      "n_periods": 2,
+      "portfolio_return": "0.0098",
+      "relative_wealth_return": "-0.0001980198019801980198019802",
+      "start": "2026-01-01"
+    }
+  ],
+  "unmatched_benchmark": [
+    {
+      "end": "2026-04-01",
+      "start": "2026-03-01"
+    }
+  ],
+  "unmatched_portfolio": []
+}
